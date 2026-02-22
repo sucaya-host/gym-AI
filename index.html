@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IronCore — Gym Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #1e1e2e;
+    --accent: #ff4d00;
+    --accent2: #ff9500;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --green: #00e87a;
+    --blue: #0099ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND EFFECT */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -20%;
+    width: 60%;
+    height: 80%;
+    background: radial-gradient(ellipse, rgba(255,77,0,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  nav { display: flex; gap: 4px; }
+  nav button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  nav button:hover { color: var(--text); background: var(--border); }
+  nav button.active { color: var(--accent); background: rgba(255,77,0,0.1); }
+
+  /* MAIN */
+  main { position: relative; z-index: 1; padding: 40px; max-width: 1300px; margin: 0 auto; }
+
+  /* SECTION */
+  .section { display: none; animation: fadeIn 0.4s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+  /* PAGE TITLE */
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .page-title span { color: var(--accent); }
+  .page-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 36px; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card:hover::after { opacity: 1; }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .icon { font-size: 1.1rem; }
+
+  /* FORM */
+  label { font-size: 0.8rem; color: var(--muted); font-weight: 500; letter-spacing: 0.5px; display: block; margin-bottom: 6px; text-transform: uppercase; }
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 16px;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--surface); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,77,0,0.3); }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger {
+    background: transparent;
+    border: 1px solid rgba(255,77,0,0.3);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-danger:hover { background: rgba(255,77,0,0.1); }
+
+  /* RESULT BOX */
+  .result-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 16px;
+    display: none;
+  }
+  .result-box.show { display: block; animation: fadeIn 0.3s ease; }
+  .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .result-item { text-align: center; }
+  .result-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .result-value.green { background: linear-gradient(135deg, var(--green), #00c060); -webkit-background-clip: text; }
+  .result-value.blue { background: linear-gradient(135deg, var(--blue), #0066cc); -webkit-background-clip: text; }
+  .result-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* SCHEDULE */
+  .schedule-list { display: flex; flex-direction: column; gap: 12px; }
+  .schedule-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    transition: all 0.2s;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform: translateX(-12px); } to { opacity:1; transform: translateX(0); } }
+  .schedule-item:hover { border-color: var(--accent); }
+  .schedule-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    flex-shrink: 0;
+  }
+  .schedule-info { flex: 1; }
+  .schedule-name { font-weight: 700; font-size: 0.95rem; }
+  .schedule-detail { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+  .schedule-day {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    color: var(--accent);
+    background: rgba(255,77,0,0.1);
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  .empty-state { text-align: center; color: var(--muted); padding: 40px; font-size: 0.9rem; }
+
+  /* FOOD LOG */
+  .food-log { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
+  .food-log::-webkit-scrollbar { width: 4px; }
+  .food-log::-webkit-scrollbar-track { background: var(--surface); }
+  .food-log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .food-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    animation: slideIn 0.3s ease;
+  }
+  .food-name { font-weight: 600; font-size: 0.9rem; }
+  .food-macros { display: flex; gap: 16px; font-size: 0.8rem; }
+  .macro { display: flex; flex-direction: column; align-items: center; }
+  .macro-val { font-weight: 700; color: var(--text); }
+  .macro-lbl { color: var(--muted); font-size: 0.7rem; }
+
+  /* TOTAL BAR */
+  .total-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .total-item { flex: 1; min-width: 100px; }
+  .total-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 1px;
+  }
+  .total-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .t-cal { color: var(--accent); }
+  .t-pro { color: var(--green); }
+  .t-fat { color: var(--accent2); }
+  .t-carb { color: var(--blue); }
+
+  /* PROGRESS BAR */
+  .prog-wrap { margin-top: 12px; }
+  .prog-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .prog-bar { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+  .prog-cal .prog-fill { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .prog-pro .prog-fill { background: linear-gradient(90deg, var(--green), #00c060); }
+
+  /* BMI */
+  .bmi-meter {
+    height: 16px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #0099ff 0%, #00e87a 25%, #ffcc00 50%, #ff9500 75%, #ff4d00 100%);
+    position: relative;
+    margin: 16px 0 8px;
+  }
+  .bmi-pointer {
+    position: absolute;
+    top: -4px;
+    width: 6px; height: 24px;
+    background: white;
+    border-radius: 3px;
+    transform: translateX(-50%);
+    transition: left 0.5s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .bmi-labels { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); }
+
+  /* TABS */
+  .tab-group { display: flex; gap: 4px; margin-bottom: 24px; }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab.active { background: rgba(255,77,0,0.1); border-color: var(--accent); color: var(--accent); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    width: 100%;
+    max-width: 480px;
+    animation: fadeIn 0.3s ease;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    width: 32px; height: 32px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { color: var(--text); border-color: var(--text); }
+
+  /* HIGH PROTEIN FOODS */
+  .food-card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .food-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .food-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .food-card-emoji { font-size: 2rem; display: block; margin-bottom: 8px; }
+  .food-card-name { font-size: 0.8rem; font-weight: 600; }
+  .food-card-macro { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+  @media (max-width: 768px) {
+    main { padding: 20px; }
+    header { padding: 14px 20px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .page-title { font-size: 2.5rem; }
+    .food-card-grid { grid-template-columns: repeat(2, 1fr); }
+    .result-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">IRONCORE</div>
+  <nav>
+    <button class="active" onclick="showSection('jadwal')">Jadwal</button>
+    <button onclick="showSection('kalkulator')">Kalkulator</button>
+    <button onclick="showSection('makanan')">Makanan</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ===== JADWAL ===== -->
+  <div class="section active" id="jadwal">
+    <div class="page-title">JADWAL <span>GYM</span></div>
+    <p class="page-sub">Atur jadwal latihan harianmu — tambah, hapus, dan lacak sesi gym kamu.</p>
+
+    <div class="grid-2">
+      <div>
+        <!-- ADD FORM -->
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-title"><span class="icon">➕</span> Tambah Jadwal</div>
+          <label>Nama Latihan</label>
+          <input type="text" id="sch-name" placeholder="Cth: Push Day, Leg Day...">
+          <label>Hari</label>
+          <select id="sch-day">
+            <option>Senin</option><option>Selasa</option><option>Rabu</option>
+            <option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option>
+          </select>
+          <label>Waktu</label>
+          <input type="time" id="sch-time" value="06:00">
+          <label>Catatan (opsional)</label>
+          <input type="text" id="sch-note" placeholder="Cth: Chest, Tricep, Shoulder">
+          <button class="btn" onclick="addSchedule()">➕ Tambah Jadwal</button>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📅</span> Jadwal Kamu</div>
+          <div class="schedule-list" id="schedule-list">
+            <div class="empty-state">Belum ada jadwal. Tambah jadwal pertamamu! 💪</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KALKULATOR ===== -->
+  <div class="section" id="kalkulator">
+    <div class="page-title">KALKULATOR <span>NUTRISI</span></div>
+    <p class="page-sub">Hitung kebutuhan kalori & protein harian, serta pantau BMI kamu.</p>
+
+    <div class="grid-2">
+      <!-- KALORI & PROTEIN -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🔥</span> Kebutuhan Kalori & Protein</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label>Berat Badan (kg)</label>
+            <input type="number" id="calc-weight" placeholder="70" min="30" max="300">
+          </div>
+          <div>
+            <label>Tinggi Badan (cm)</label>
+            <input type="number" id="calc-height" placeholder="170" min="100" max="250">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label>Umur</label>
+            <input type="number" id="calc-age" placeholder="25" min="10" max="100">
+          </div>
+          <div>
+            <label>Jenis Kelamin</label>
+            <select id="calc-gender">
+              <option value="male">Pria</option>
+              <option value="female">Wanita</option>
+            </select>
+          </div>
+        </div>
+        <label>Tingkat Aktivitas</label>
+        <select id="calc-activity">
+          <option value="1.2">Tidak Aktif (kerja kantoran)</option>
+          <option value="1.375">Sedikit Aktif (olahraga 1-3x/minggu)</option>
+          <option value="1.55" selected>Cukup Aktif (olahraga 3-5x/minggu)</option>
+          <option value="1.725">Sangat Aktif (olahraga 6-7x/minggu)</option>
+          <option value="1.9">Ekstrem Aktif (atlet/kerja berat)</option>
+        </select>
+        <label>Tujuan</label>
+        <select id="calc-goal">
+          <option value="cut">Cut (Turun Berat)</option>
+          <option value="maintain" selected>Maintain (Jaga Berat)</option>
+          <option value="bulk">Bulk (Naik Otot)</option>
+        </select>
+        <button class="btn" onclick="calcNutrition()">🔥 Hitung Kebutuhan</button>
+        <div class="result-box" id="nutrition-result">
+          <div class="result-grid">
+            <div class="result-item">
+              <div class="result-value" id="res-cal">-</div>
+              <div class="result-label">Kalori / Hari (kcal)</div>
+            </div>
+            <div class="result-item">
+              <div class="result-value green" id="res-prot">-</div>
+              <div class="result-label">Protein / Hari (gram)</div>
+            </div>
+            <div class="result-item">
+              <div class="result-value blue" id="res-carb">-</div>
+              <div class="result-label">Karbohidrat (gram)</div>
+            </div>
+            <div class="result-item">
+              <div class="result-value" id="res-fat" style="font-size:2rem;">-</div>
+              <div class="result-label">Lemak (gram)</div>
+            </div>
+          </div>
+          <div id="res-note" style="margin-top:16px;font-size:0.82rem;color:var(--muted);text-align:center;"></div>
+        </div>
+      </div>
+
+      <!-- BMI -->
+      <div class="card">
+        <div class="card-title"><span class="icon">⚖️</span> Kalkulator BMI</div>
+        <label>Berat Badan (kg)</label>
+        <input type="number" id="bmi-weight" placeholder="70">
+        <label>Tinggi Badan (cm)</label>
+        <input type="number" id="bmi-height" placeholder="170">
+        <button class="btn" onclick="calcBMI()">⚖️ Hitung BMI</button>
+        <div class="result-box" id="bmi-result">
+          <div style="text-align:center;margin-bottom:16px;">
+            <div class="result-value" id="bmi-val">-</div>
+            <div class="result-label">BMI Score</div>
+            <div id="bmi-cat" style="margin-top:8px;font-weight:700;font-size:1.1rem;"></div>
+          </div>
+          <div class="bmi-meter">
+            <div class="bmi-pointer" id="bmi-pointer" style="left:0%"></div>
+          </div>
+          <div class="bmi-labels">
+            <span>Kurus</span><span>Normal</span><span>Lebih</span><span>Obesitas</span>
+          </div>
+          <div id="bmi-advice" style="margin-top:16px;font-size:0.82rem;color:var(--muted);text-align:center;line-height:1.6;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAKANAN ===== -->
+  <div class="section" id="makanan">
+    <div class="page-title">TRACKER <span>MAKANAN</span></div>
+    <p class="page-sub">Catat makanan & minuman yang kamu konsumsi hari ini, pantau kalori & protein.</p>
+
+    <div class="total-bar">
+      <div class="total-item">
+        <div class="total-val t-cal" id="t-cal">0</div>
+        <div class="total-lbl">Total Kalori (kcal)</div>
+      </div>
+      <div class="total-item">
+        <div class="total-val t-pro" id="t-pro">0g</div>
+        <div class="total-lbl">Total Protein</div>
+      </div>
+      <div class="total-item">
+        <div class="total-val t-fat" id="t-fat">0g</div>
+        <div class="total-lbl">Total Lemak</div>
+      </div>
+      <div class="total-item">
+        <div class="total-val t-carb" id="t-carb">0g</div>
+        <div class="total-lbl">Total Karbohidrat</div>
+      </div>
+      <div style="display:flex;align-items:center;">
+        <button class="btn-ghost" onclick="clearFoodLog()">🗑️ Reset</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <!-- ADD FOOD -->
+      <div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title"><span class="icon">🍽️</span> Tambah Makanan/Minuman</div>
+          
+          <!-- AI SEARCH BAR -->
+          <label>Nama Makanan atau Minuman</label>
+          <div style="position:relative;margin-bottom:8px;">
+            <input type="text" id="food-name" placeholder="Ketik nama makanan, AI akan isi otomatis..." style="margin-bottom:0;padding-right:110px;" oninput="onFoodNameInput()" onkeydown="if(event.key==='Enter') analyzeFood()">
+            <button onclick="analyzeFood()" id="ai-btn" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:0.3px;transition:all 0.2s;white-space:nowrap;">✨ AI Analisa</button>
+          </div>
+
+          <!-- AI STATUS -->
+          <div id="ai-status" style="display:none;align-items:center;gap:8px;margin-bottom:12px;padding:10px 14px;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:10px;font-size:0.82rem;">
+            <div id="ai-spinner" style="width:14px;height:14px;border:2px solid rgba(124,58,237,0.3);border-top-color:#7c3aed;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;"></div>
+            <span id="ai-status-text" style="color:#a78bfa;">Menganalisa kandungan gizi dengan AI...</span>
+          </div>
+          <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+
+          <!-- MACRO FIELDS -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label>Kalori (kcal)</label>
+              <input type="number" id="food-cal" placeholder="— otomatis —" min="0" style="transition:background 0.3s;">
+            </div>
+            <div>
+              <label>Protein (g)</label>
+              <input type="number" id="food-prot" placeholder="— otomatis —" min="0" step="0.1" style="transition:background 0.3s;">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label>Lemak (g)</label>
+              <input type="number" id="food-fat" placeholder="— otomatis —" min="0" step="0.1" style="transition:background 0.3s;">
+            </div>
+            <div>
+              <label>Karbohidrat (g)</label>
+              <input type="number" id="food-carb" placeholder="— otomatis —" min="0" step="0.1" style="transition:background 0.3s;">
+            </div>
+          </div>
+
+          <!-- AI RESULT PREVIEW -->
+          <div id="ai-preview" style="display:none;margin-bottom:16px;padding:14px;background:rgba(0,232,122,0.06);border:1px solid rgba(0,232,122,0.2);border-radius:10px;">
+            <div style="font-size:0.78rem;color:#00e87a;font-weight:700;letter-spacing:0.5px;margin-bottom:8px;">✨ HASIL ANALISA AI <span style="color:var(--muted);font-weight:400;" id="ai-portion-label"></span></div>
+            <div style="display:flex;gap:20px;flex-wrap:wrap;">
+              <div style="text-align:center;"><div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--accent);" id="prev-cal">-</div><div style="font-size:0.7rem;color:var(--muted);">KALORI</div></div>
+              <div style="text-align:center;"><div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--green);" id="prev-prot">-</div><div style="font-size:0.7rem;color:var(--muted);">PROTEIN</div></div>
+              <div style="text-align:center;"><div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--blue);" id="prev-carb">-</div><div style="font-size:0.7rem;color:var(--muted);">KARBO</div></div>
+              <div style="text-align:center;"><div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--accent2);" id="prev-fat">-</div><div style="font-size:0.7rem;color:var(--muted);">LEMAK</div></div>
+            </div>
+            <div id="ai-note" style="margin-top:10px;font-size:0.78rem;color:var(--muted);line-height:1.5;"></div>
+          </div>
+
+          <button class="btn" onclick="addFood()" style="width:100%;">➕ Tambah ke Log</button>
+        </div>
+
+        <!-- HIGH PROTEIN FOODS REFERENCE -->
+        <div class="card">
+          <div class="card-title"><span class="icon">💪</span> Makanan Tinggi Protein</div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">Klik untuk langsung menambahkan ke log!</p>
+          <div class="food-card-grid" id="food-ref-grid"></div>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="card">
+        <div class="card-title"><span class="icon">📋</span> Log Hari Ini</div>
+        <div class="food-log" id="food-log">
+          <div class="empty-state">Belum ada makanan tercatat. Mulai catat makananmu! 🍗</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL CONFIRM DELETE -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="card-title" style="margin-bottom:12px;">🗑️ Hapus Jadwal</div>
+    <p style="color:var(--muted);margin-bottom:24px;font-size:0.9rem;">Yakin ingin menghapus jadwal ini? Aksi tidak bisa dibatalkan.</p>
+    <div style="display:flex;gap:12px;">
+      <button class="btn" id="modal-confirm" style="flex:1;">Ya, Hapus</button>
+      <button class="btn-ghost" onclick="closeModal()" style="flex:1;">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========== NAVIGATION ===========
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btns = document.querySelectorAll('nav button');
+  const map = {jadwal:0, kalkulator:1, makanan:2};
+  btns[map[id]].classList.add('active');
+}
+
+// =========== SCHEDULE ===========
+let schedules = JSON.parse(localStorage.getItem('ironcore-schedules') || '[]');
+let deleteId = null;
+
+function saveSchedules() { localStorage.setItem('ironcore-schedules', JSON.stringify(schedules)); }
+
+function renderSchedules() {
+  const list = document.getElementById('schedule-list');
+  if (schedules.length === 0) {
+    list.innerHTML = '<div class="empty-state">Belum ada jadwal. Tambah jadwal pertamamu! 💪</div>';
+    return;
+  }
+  const dayOrder = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+  const sorted = [...schedules].sort((a,b) => dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day));
+  list.innerHTML = sorted.map(s => `
+    <div class="schedule-item">
+      <div class="schedule-dot"></div>
+      <div class="schedule-info">
+        <div class="schedule-name">${s.name}</div>
+        <div class="schedule-detail">${s.time} ${s.note ? '· ' + s.note : ''}</div>
+      </div>
+      <div class="schedule-day">${s.day}</div>
+      <button class="btn-danger" onclick="confirmDelete('${s.id}')">Hapus</button>
+    </div>
+  `).join('');
+}
+
+function addSchedule() {
+  const name = document.getElementById('sch-name').value.trim();
+  const day = document.getElementById('sch-day').value;
+  const time = document.getElementById('sch-time').value;
+  const note = document.getElementById('sch-note').value.trim();
+  if (!name) { alert('Nama latihan tidak boleh kosong!'); return; }
+  schedules.push({ id: Date.now().toString(), name, day, time, note });
+  saveSchedules();
+  renderSchedules();
+  document.getElementById('sch-name').value = '';
+  document.getElementById('sch-note').value = '';
+}
+
+function confirmDelete(id) {
+  deleteId = id;
+  document.getElementById('modal-overlay').classList.add('show');
+  document.getElementById('modal-confirm').onclick = () => {
+    schedules = schedules.filter(s => s.id !== deleteId);
+    saveSchedules();
+    renderSchedules();
+    closeModal();
+  };
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); deleteId = null; }
+
+// =========== NUTRITION CALC ===========
+function calcNutrition() {
+  const w = parseFloat(document.getElementById('calc-weight').value);
+  const h = parseFloat(document.getElementById('calc-height').value);
+  const age = parseFloat(document.getElementById('calc-age').value);
+  const gender = document.getElementById('calc-gender').value;
+  const activity = parseFloat(document.getElementById('calc-activity').value);
+  const goal = document.getElementById('calc-goal').value;
+
+  if (!w || !h || !age) { alert('Lengkapi semua data!'); return; }
+
+  // Mifflin-St Jeor BMR
+  let bmr;
+  if (gender === 'male') bmr = 10*w + 6.25*h - 5*age + 5;
+  else bmr = 10*w + 6.25*h - 5*age - 161;
+
+  let tdee = bmr * activity;
+  let targetCal;
+  let protMultiplier;
+
+  if (goal === 'cut') { targetCal = tdee - 500; protMultiplier = 2.2; }
+  else if (goal === 'bulk') { targetCal = tdee + 300; protMultiplier = 2.0; }
+  else { targetCal = tdee; protMultiplier = 1.8; }
+
+  const protein = Math.round(w * protMultiplier);
+  const fat = Math.round(targetCal * 0.25 / 9);
+  const carbCal = targetCal - (protein * 4) - (fat * 9);
+  const carb = Math.round(carbCal / 4);
+
+  document.getElementById('res-cal').textContent = Math.round(targetCal);
+  document.getElementById('res-prot').textContent = protein;
+  document.getElementById('res-carb').textContent = Math.max(0, carb);
+  document.getElementById('res-fat').textContent = fat;
+
+  const goalLabel = {cut:'Cut (defisit 500 kcal)', maintain:'Maintain', bulk:'Bulk (+300 kcal)'}[goal];
+  document.getElementById('res-note').textContent = `Mode: ${goalLabel} · BMR: ${Math.round(bmr)} kcal · TDEE: ${Math.round(tdee)} kcal`;
+  document.getElementById('nutrition-result').classList.add('show');
+}
+
+// =========== BMI CALC ===========
+function calcBMI() {
+  const w = parseFloat(document.getElementById('bmi-weight').value);
+  const h = parseFloat(document.getElementById('bmi-height').value);
+  if (!w || !h) { alert('Isi berat dan tinggi badan!'); return; }
+
+  const bmi = w / Math.pow(h/100, 2);
+  document.getElementById('bmi-val').textContent = bmi.toFixed(1);
+
+  let cat, color, advice, pct;
+  if (bmi < 18.5) {
+    cat = '⚠️ Kekurangan Berat Badan'; color = '#0099ff';
+    advice = 'Tingkatkan asupan kalori dan protein. Fokus pada latihan kekuatan untuk membangun massa otot.';
+    pct = Math.max(2, (bmi / 18.5) * 15);
+  } else if (bmi < 25) {
+    cat = '✅ Berat Badan Normal'; color = '#00e87a';
+    advice = 'Pertahankan! Lanjutkan gaya hidup aktif dan pola makan seimbang.';
+    pct = 15 + ((bmi - 18.5) / 6.5) * 25;
+  } else if (bmi < 30) {
+    cat = '⚠️ Kelebihan Berat Badan'; color = '#ffcc00';
+    advice = 'Pertimbangkan defisit kalori dan tingkatkan frekuensi latihan kardio + kekuatan.';
+    pct = 40 + ((bmi - 25) / 5) * 25;
+  } else {
+    cat = '🚨 Obesitas'; color = '#ff4d00';
+    advice = 'Konsultasikan dengan dokter atau ahli gizi. Mulai program penurunan berat badan yang terstruktur.';
+    pct = Math.min(98, 65 + ((bmi - 30) / 10) * 33);
+  }
+
+  const catEl = document.getElementById('bmi-cat');
+  catEl.textContent = cat;
+  catEl.style.color = color;
+  document.getElementById('bmi-pointer').style.left = pct + '%';
+  document.getElementById('bmi-advice').textContent = advice;
+  document.getElementById('bmi-result').classList.add('show');
+}
+
+// =========== AI FOOD ANALYZER ===========
+let aiDebounceTimer = null;
+
+function onFoodNameInput() {
+  clearTimeout(aiDebounceTimer);
+  const name = document.getElementById('food-name').value.trim();
+  if (!name) { hideAIPreview(); return; }
+  aiDebounceTimer = setTimeout(() => analyzeFood(), 1200);
+}
+
+function hideAIPreview() {
+  document.getElementById('ai-preview').style.display = 'none';
+  document.getElementById('ai-status').style.display = 'none';
+}
+
+async function analyzeFood() {
+  const name = document.getElementById('food-name').value.trim();
+  if (!name) return;
+
+  const statusEl = document.getElementById('ai-status');
+  const spinnerEl = document.getElementById('ai-spinner');
+  const statusTextEl = document.getElementById('ai-status-text');
+  statusEl.style.display = 'flex';
+  spinnerEl.style.display = 'block';
+  statusTextEl.textContent = `Menganalisa "${name}"...`;
+  statusTextEl.style.color = '#a78bfa';
+  document.getElementById('ai-preview').style.display = 'none';
+
+  const btn = document.getElementById('ai-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Analisa...';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 500,
+        messages: [{
+          role: 'user',
+          content: `Berikan estimasi kandungan gizi untuk: "${name}"\nAsumsi porsi standar 1 porsi/sajian yang umum di Indonesia.\nJawab HANYA dengan JSON, tanpa teks lain:\n{\n  "porsi": "deskripsi porsi singkat (cth: 1 piring = 200g)",\n  "kalori": number,\n  "protein": number,\n  "karbohidrat": number,\n  "lemak": number,\n  "catatan": "tips singkat tentang makanan ini untuk gym (maks 1 kalimat)"\n}`
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text || '';
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Format tidak valid');
+    const result = JSON.parse(jsonMatch[0]);
+
+    const calEl = document.getElementById('food-cal');
+    const protEl = document.getElementById('food-prot');
+    const fatEl = document.getElementById('food-fat');
+    const carbEl = document.getElementById('food-carb');
+
+    calEl.value = result.kalori;
+    protEl.value = result.protein;
+    fatEl.value = result.lemak;
+    carbEl.value = result.karbohidrat;
+
+    [calEl, protEl, fatEl, carbEl].forEach(el => {
+      el.style.borderColor = 'var(--green)';
+      el.style.background = 'rgba(0,232,122,0.05)';
+      setTimeout(() => { el.style.borderColor = ''; el.style.background = ''; }, 1800);
+    });
+
+    document.getElementById('prev-cal').textContent = result.kalori + ' kcal';
+    document.getElementById('prev-prot').textContent = result.protein + 'g';
+    document.getElementById('prev-carb').textContent = result.karbohidrat + 'g';
+    document.getElementById('prev-fat').textContent = result.lemak + 'g';
+    document.getElementById('ai-portion-label').textContent = '· ' + (result.porsi || '');
+    document.getElementById('ai-note').textContent = result.catatan || '';
+    document.getElementById('ai-preview').style.display = 'block';
+
+    spinnerEl.style.display = 'none';
+    statusTextEl.textContent = '✅ Selesai! Data gizi diisi otomatis oleh AI.';
+    statusTextEl.style.color = 'var(--green)';
+    setTimeout(() => { statusEl.style.display = 'none'; statusTextEl.style.color = '#a78bfa'; }, 2500);
+
+  } catch (err) {
+    spinnerEl.style.display = 'none';
+    statusTextEl.textContent = '⚠️ Gagal analisa. Isi data gizi secara manual.';
+    statusTextEl.style.color = 'var(--accent)';
+    setTimeout(() => { statusEl.style.display = 'none'; statusTextEl.style.color = '#a78bfa'; }, 3000);
+  }
+
+  btn.disabled = false;
+  btn.textContent = '✨ AI Analisa';
+}
+
+// =========== FOOD LOG ===========
+let foodLog = JSON.parse(localStorage.getItem('ironcore-food') || '[]');
+
+function saveFoodLog() { localStorage.setItem('ironcore-food', JSON.stringify(foodLog)); }
+
+function updateTotals() {
+  const totCal = foodLog.reduce((s,f) => s + f.cal, 0);
+  const totProt = foodLog.reduce((s,f) => s + f.prot, 0);
+  const totFat = foodLog.reduce((s,f) => s + f.fat, 0);
+  const totCarb = foodLog.reduce((s,f) => s + f.carb, 0);
+  document.getElementById('t-cal').textContent = Math.round(totCal);
+  document.getElementById('t-pro').textContent = totProt.toFixed(1) + 'g';
+  document.getElementById('t-fat').textContent = totFat.toFixed(1) + 'g';
+  document.getElementById('t-carb').textContent = totCarb.toFixed(1) + 'g';
+}
+
+function renderFoodLog() {
+  const log = document.getElementById('food-log');
+  if (foodLog.length === 0) {
+    log.innerHTML = '<div class="empty-state">Belum ada makanan tercatat. Mulai catat makananmu! 🍗</div>';
+    return;
+  }
+  log.innerHTML = foodLog.map((f, i) => `
+    <div class="food-item">
+      <div>
+        <div class="food-name">${f.name}</div>
+      </div>
+      <div class="food-macros">
+        <div class="macro"><span class="macro-val" style="color:var(--accent)">${Math.round(f.cal)}</span><span class="macro-lbl">kcal</span></div>
+        <div class="macro"><span class="macro-val" style="color:var(--green)">${f.prot.toFixed(1)}g</span><span class="macro-lbl">prot</span></div>
+        <div class="macro"><span class="macro-val" style="color:var(--blue)">${f.carb.toFixed(1)}g</span><span class="macro-lbl">carb</span></div>
+        <div class="macro"><span class="macro-val" style="color:var(--accent2)">${f.fat.toFixed(1)}g</span><span class="macro-lbl">fat</span></div>
+      </div>
+      <button class="btn-danger" onclick="removeFood(${i})">✕</button>
+    </div>
+  `).join('');
+  updateTotals();
+}
+
+function addFood() {
+  const name = document.getElementById('food-name').value.trim();
+  const cal = parseFloat(document.getElementById('food-cal').value) || 0;
+  const prot = parseFloat(document.getElementById('food-prot').value) || 0;
+  const fat = parseFloat(document.getElementById('food-fat').value) || 0;
+  const carb = parseFloat(document.getElementById('food-carb').value) || 0;
+  if (!name) { alert('Nama makanan tidak boleh kosong!'); return; }
+  foodLog.push({ name, cal, prot, fat, carb });
+  saveFoodLog();
+  renderFoodLog();
+  ['food-name','food-cal','food-prot','food-fat','food-carb'].forEach(id => document.getElementById(id).value = '');
+}
+
+function removeFood(i) {
+  foodLog.splice(i, 1);
+  saveFoodLog();
+  renderFoodLog();
+}
+
+function clearFoodLog() {
+  if (confirm('Reset semua log hari ini?')) {
+    foodLog = [];
+    saveFoodLog();
+    renderFoodLog();
+  }
+}
+
+// =========== REFERENCE FOODS ===========
+const refFoods = [
+  { emoji:'🍗', name:'Dada Ayam', cal:165, prot:31, fat:3.6, carb:0 },
+  { emoji:'🥚', name:'Telur Ayam', cal:78, prot:6, fat:5, carb:0.6 },
+  { emoji:'🐟', name:'Ikan Salmon', cal:208, prot:20, fat:13, carb:0 },
+  { emoji:'🥩', name:'Daging Sapi', cal:250, prot:26, fat:15, carb:0 },
+  { emoji:'🫘', name:'Tempe (100g)', cal:193, prot:19, fat:11, carb:9 },
+  { emoji:'🥛', name:'Susu Sapi (250ml)', cal:122, prot:8, fat:5, carb:12 },
+  { emoji:'🫘', name:'Kacang Edamame', cal:121, prot:11, fat:5, carb:9 },
+  { emoji:'🐚', name:'Udang', cal:99, prot:24, fat:0.3, carb:0.2 },
+  { emoji:'🥜', name:'Kacang Tanah', cal:567, prot:26, fat:49, carb:16 },
+  { emoji:'🧀', name:'Keju Cheddar', cal:402, prot:25, fat:33, carb:1.3 },
+  { emoji:'🍣', name:'Tuna (kaleng)', cal:132, prot:29, fat:1.4, carb:0 },
+  { emoji:'🥦', name:'Brokoli (100g)', cal:34, prot:2.8, fat:0.4, carb:7 },
+];
+
+function renderRefFoods() {
+  const grid = document.getElementById('food-ref-grid');
+  grid.innerHTML = refFoods.map((f, i) => `
+    <div class="food-card" onclick="addRefFood(${i})">
+      <span class="food-card-emoji">${f.emoji}</span>
+      <div class="food-card-name">${f.name}</div>
+      <div class="food-card-macro">${Math.round(f.cal)} kcal · ${f.prot}g protein</div>
+    </div>
+  `).join('');
+}
+
+function addRefFood(i) {
+  const f = refFoods[i];
+  foodLog.push({ ...f });
+  saveFoodLog();
+  renderFoodLog();
+  // Flash indicator
+  const cards = document.querySelectorAll('.food-card');
+  cards[i].style.borderColor = 'var(--green)';
+  setTimeout(() => { cards[i].style.borderColor = ''; }, 800);
+}
+
+// =========== INIT ===========
+renderSchedules();
+renderFoodLog();
+renderRefFoods();
+</script>
+</body>
+</html>
